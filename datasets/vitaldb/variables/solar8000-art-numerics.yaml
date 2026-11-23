@@ -87,6 +87,30 @@ delays:
 - name: CVP
   parameter: cvp-delay
   description: Waveform mean over 4 s; the slowest Solar8000 numeric.
+value:
+  kind: single_resolution
+  resolution: 1 mmHg
+  step: 1
+  chain:
+  - node: Arterial line and the monitor's algorithm
+    kind: processing
+    effect: The Solar8000 computes systolic, mean and diastolic pressure from the arterial waveform, mostly as an exponential
+      average of 2 to 4 beats. Per recording its mean differs from the mean of the SNUADC arterial waveform by −4.2 to +4.0
+      mmHg (interquartile range), which includes both signals' own errors.
+    status: measured
+    studies:
+    - numerics-derivation-release
+  - node: Stored value
+    kind: rounding
+    effect: Stored on a grid of 1 mmHg.
+    span: [1, 1]
+    status: measured
+    studies:
+    - track-value-resolution
+  status: measured
+  studies:
+  - numerics-derivation-release
+  - track-value-resolution
 # Links between variables (schema 0.4)
 measures:
 - measurand: systolic-arterial-pressure

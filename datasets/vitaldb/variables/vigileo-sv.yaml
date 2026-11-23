@@ -37,6 +37,26 @@ timing:
   evidence: 'SVV vs arterial PPV: aligned in 25 of 343 cases, |offset| 4.7 s median, p95 26 s'
 tags:
 - stub
+value:
+  kind: single_resolution
+  resolution: 1 mL per beat
+  step: 1
+  chain:
+  - node: Vigileo algorithm
+    kind: sensor
+    effect: The Vigileo reports stroke volume. Its own error against a reference is
+      not measured in this release.
+    status: assumed
+  - node: Stored value
+    kind: rounding
+    effect: Stored on a grid of 1 mL per beat.
+    span: [1, 1]
+    status: measured
+    studies:
+    - track-value-resolution
+  status: measured
+  studies:
+  - track-value-resolution
 # Links between variables (schema 0.4)
 measures:
 - measurand: cardiac-output

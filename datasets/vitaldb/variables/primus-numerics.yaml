@@ -101,6 +101,30 @@ delays:
 - name: RR
   parameter: rr-delay
   description: 60 / mean breath interval over 30 s.
+value:
+  kind: single_resolution
+  resolution: whole units for ETCO2, PIP, PEEP and RR; other tracks by track (see the device page)
+  chain:
+  - node: The ventilator's algorithms
+    kind: processing
+    effect: ETCO2 and PIP hold the peak of the last breath, and RR describes about 30 s of breaths.
+      This defines what each value describes, not an error. Their own error against a reference is not measured in this
+      release.
+    status: measured
+    studies:
+    - numerics-derivation-release
+  - node: Stored value
+    kind: rounding
+    effect: ETCO2, PIP, PEEP and RR are stored on a grid of 1 in their units, and RR is rounded (98.5% of 6,316 recordings).
+      Other tracks use grids from 0.01 to 100, listed on the Primus device page.
+    status: measured
+    studies:
+    - numerics-derivation-release
+    - track-value-resolution
+  status: measured
+  studies:
+  - numerics-derivation-release
+  - track-value-resolution
 # Links between variables (schema 0.4)
 measures:
 - measurand: end-tidal-co2

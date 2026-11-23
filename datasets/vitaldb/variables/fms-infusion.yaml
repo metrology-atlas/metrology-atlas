@@ -32,3 +32,23 @@ timing:
   evidence: not synchronised; FMS flow start -> CVP rise 32 s median (plausible); Invos uninformative
 tags:
 - stub
+value:
+  kind: single_resolution
+  resolution: 10 mL/min
+  step: 10
+  chain:
+  - node: FMS pump
+    kind: sensor
+    effect: The FMS 2000 rapid infuser reports its flow. Its own error against a reference is not measured
+      in this release.
+    status: assumed
+  - node: Stored value
+    kind: rounding
+    effect: Stored on a grid of 10 mL/min.
+    span: [10, 10]
+    status: measured
+    studies:
+    - track-value-resolution
+  status: measured
+  studies:
+  - track-value-resolution

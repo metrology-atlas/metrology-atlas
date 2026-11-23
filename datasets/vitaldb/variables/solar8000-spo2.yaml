@@ -41,6 +41,26 @@ delays:
 - name: Onset
   parameter: spo2-onset
   description: From step events; the window itself is estimated.
+value:
+  kind: single_resolution
+  resolution: 1%
+  step: 1
+  chain:
+  - node: Pulse oximeter
+    kind: sensor
+    effect: The Solar8000 reports SpO2 from its pulse oximeter. Its own error against a reference is
+      not measured in this release.
+    status: assumed
+  - node: Stored value
+    kind: rounding
+    effect: Stored on a grid of 1 %.
+    span: [1, 1]
+    status: measured
+    studies:
+    - track-value-resolution
+  status: measured
+  studies:
+  - track-value-resolution
 # Links between variables (schema 0.4)
 measures:
 - measurand: peripheral-o2-saturation

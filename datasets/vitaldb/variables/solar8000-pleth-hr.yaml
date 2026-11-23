@@ -56,6 +56,31 @@ timing:
   - spo2-latency
 tags:
 - stub
+value:
+  kind: single_resolution
+  resolution: 1 /min, rounded
+  step: 1
+  anchor: nearest
+  anchor_basis: tested
+  anchor_note: Rounding fits better than truncation in 95% of 6,150 recordings ([[study:numerics-derivation-release]]).
+  chain:
+  - node: Pulse oximeter and the monitor's algorithm
+    kind: processing
+    effect: The Solar8000 computes the rate from an outlier-rejecting mean of about 10 pulse intervals. This defines what
+      the value describes, not an error.
+    status: measured
+    studies:
+    - numerics-derivation-release
+  - node: Stored value
+    kind: rounding
+    effect: Stored on a grid of 1 /min, rounded to the nearest whole beat per minute.
+    span: [1, 1]
+    status: measured
+    studies:
+    - numerics-derivation-release
+  status: measured
+  studies:
+  - numerics-derivation-release
 # Links between variables (schema 0.4)
 measures:
 - measurand: pulse-rate

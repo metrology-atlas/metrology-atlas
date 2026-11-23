@@ -45,6 +45,26 @@ delays:
 - name: From the EEG window end
   parameter: bis-index-delay
   description: The same in every smoothing group.
+value:
+  kind: single_resolution
+  resolution: 0.1 grid as stored
+  step: 0.1
+  chain:
+  - node: BIS monitor's algorithm
+    kind: sensor
+    effect: The BIS index is computed by the monitor's proprietary algorithm from the EEG. Its own error against a reference
+      is not measured in this release.
+    status: assumed
+  - node: Stored value
+    kind: rounding
+    effect: Stored on a grid of 0.1 .
+    span: [0.1, 0.1]
+    status: measured
+    studies:
+    - track-value-resolution
+  status: measured
+  studies:
+  - track-value-resolution
 # Links between variables (schema 0.4)
 derived_from:
 - variable: bis-eeg

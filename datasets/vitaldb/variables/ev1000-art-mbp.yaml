@@ -58,6 +58,26 @@ timing:
   evidence: 'from the end of an assumed 20 s window: median 1.6 s (p25 0.9, p95 3.2; 579 cases)'
 tags:
 - stub
+value:
+  kind: single_resolution
+  resolution: 1 mmHg
+  step: 1
+  chain:
+  - node: EV1000 algorithm
+    kind: sensor
+    effect: The EV1000 computes mean arterial pressure from its pressure sensor. Its own error against a reference is not
+      measured in this release.
+    status: assumed
+  - node: Stored value
+    kind: rounding
+    effect: Stored on a grid of 1 mmHg.
+    span: [1, 1]
+    status: measured
+    studies:
+    - track-value-resolution
+  status: measured
+  studies:
+  - track-value-resolution
 # Links between variables (schema 0.4)
 measures:
 - measurand: mean-arterial-pressure

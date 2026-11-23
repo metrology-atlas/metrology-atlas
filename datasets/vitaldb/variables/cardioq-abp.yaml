@@ -70,6 +70,26 @@ timing:
   evidence: lag vs SNUADC ART p5-p95 0.4-4.4 s; re-anchors about 40 times per case
 tags:
 - stub
+value:
+  kind: single_resolution
+  resolution: 1 mmHg, a display resolution
+  step: 1
+  chain:
+  - node: CardioQ pressure input
+    kind: sensor
+    effect: The CardioQ records arterial pressure. Its own error against a reference is not measured
+      in this release.
+    status: assumed
+  - node: Stored value
+    kind: rounding
+    effect: Stored on a grid of 1 mmHg, whole mmHg over 515 values, a display resolution.
+    span: [1, 1]
+    status: measured
+    studies:
+    - track-value-resolution
+  status: measured
+  studies:
+  - track-value-resolution
 # Links between variables (schema 0.4)
 measures:
 - measurand: arterial-pressure

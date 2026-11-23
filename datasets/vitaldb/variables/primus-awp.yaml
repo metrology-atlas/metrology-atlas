@@ -172,6 +172,53 @@ typed_ok:
 - field: timing[primus-shift].uncertainty.components[1].u_s
   parameter: primus-awp-lead-bound
   why: the estimated drift within a stretch (0.3 s), not the lead bound's 5th percentile (0.35 s)
+value:
+  kind: single_resolution
+  resolution: 0.1 hPa per code (corrected)
+  step: 0.1
+  bias:
+    relative: true
+    median: 0.0
+    p5: 0.0
+    p95: 0.03
+    n: 6013
+    scope: recording
+    status: measured
+    evidence: as stored, 5,077 recordings use the factors that fit the Primus's own PIP (0.1 / −20), 910 store 0.1064 /
+      −22 and read about 3% high at typical pressures, and 26 store 0.01 / 0 and read about a quarter of the true value
+      ([[observation:primus-waveform-gains]])
+  removes_bias:
+    relative: true
+    median: 0.0
+    p5: 0.0
+    p95: 0.03
+    n: 6013
+    scope: recording
+    status: measured
+    evidence: rescaled to 0.1 hPa per code with offset −20, PIP agrees to 0.995 (0.990–1.000) in every configuration ([[observation:primus-waveform-gains]])
+  correction: rescaled to 0.1 hPa per code, offset −20
+  chain:
+  - node: Airway pressure sensor
+    kind: sensor
+    effect: The Primus measures airway pressure. Its calibration and any drift are not measured in this release.
+    status: assumed
+  - node: Primus output
+    kind: quantisation
+    effect: The Primus sends codes of 0.1 hPa with an offset of −20.
+    span: [0.1, 0.1]
+    status: measured
+    observations:
+    - primus-waveform-gains
+  - node: Stored value
+    kind: scaling
+    effect: Most files store the factors that fit, but 910 store 0.1064 / −22 (about 3% high) and 26 store 0.01 / 0 (about
+      a quarter of the true value). The atlas rescales them to 0.1 / −20.
+    status: measured
+    observations:
+    - primus-waveform-gains
+  status: measured
+  studies:
+  - track-value-resolution
 # Links between variables (schema 0.4)
 measures:
 - measurand: airway-pressure

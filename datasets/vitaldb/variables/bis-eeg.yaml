@@ -251,6 +251,27 @@ chain:
   - 0.0078
   - 0.0078
   status: measured
+value:
+  kind: single_resolution
+  resolution: 0.05 µV, an exact 16-bit grid
+  step: 0.05
+  chain:
+  - node: BIS sensor and monitor
+    kind: sensor
+    effect: The BIS monitor digitises the EEG from its sensor. Its gain and offset are not measured in
+      this release.
+    status: assumed
+  - node: Stored value
+    kind: quantisation
+    effect: Every one of the 65,536 steps of 0.05 µV between −1476.70 and +1800.05 is used and none outside, so the stored
+      values are the monitor's own 16-bit codes.
+    span: [0.05, 0.05]
+    status: measured
+    studies:
+    - track-value-resolution
+  status: measured
+  studies:
+  - track-value-resolution
 # Links between variables (schema 0.4)
 measures:
 - measurand: scalp-eeg

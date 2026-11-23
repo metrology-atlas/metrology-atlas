@@ -38,3 +38,20 @@ timing:
   evidence: 1 s records; propofol start -> BIS<60 132 s median, none negative (497 cases)
 tags:
 - stub
+value:
+  kind: single_resolution
+  resolution: 0.001 to 5 mL/h, by track (see the device page)
+  chain:
+  - node: Infusion pumps
+    kind: sensor
+    effect: The Orchestra pumps report their rates. Its own error against a reference is not measured in this release.
+    status: assumed
+  - node: Stored value
+    kind: rounding
+    effect: Stored on grids of 0.001, 0.1 or 5 mL/h, by track (the Orchestra device page lists each).
+    status: measured
+    studies:
+    - track-value-resolution
+  status: measured
+  studies:
+  - track-value-resolution
