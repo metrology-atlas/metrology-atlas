@@ -59,3 +59,28 @@ def test_a_measured_signal_without_a_value_block_is_reported(tmp_path):
     ds = load(_dataset(tmp_path, **_v("a"), **_v("g", tags=["generated"])))
     assert any("variables/a.yaml" in w and "no value block" in w for w in ds.warnings)
     assert not any("variables/g.yaml" in w for w in ds.warnings)
+
+
+def test_a_relative_bias_is_a_share_of_the_value(tmp_path):
+    from metrology_atlas.propagate import law
+    gain = {"relative": True, "median": 0.333, "p5": 0.0, "p95": 0.333}
+    ds = load(_dataset(tmp_path, **_v("a", value={"step": 1.0, "bias": gain}), **_v("b", value={"step": 1.0}),
+                       **_v("d", origin="derived", value={"formula": "a - b"}, propagation={"method": "law"},
+                            derived_from=[{"variable": "a", "relation": "computed-from"},
+                                          {"variable": "b", "relation": "computed-from"}])))
+    assert value_budget(ds.get("variable", "a"))[1] is None
+    r = law(ds, "d")
+    assert r["u"] is not None and r["bias"] is None and any("share of its value" in n for n in r["notes"])
+
+
+def test_a_time_bias_cannot_be_relative(tmp_path):
+    form = {"id": "f", "name": "f", "kind": "as_stored", "support_s": [0, 0], "stamp_position": "close",
+            "bias_s": {"value": 0.1, "relative": True}, "status": "measured", "evidence": "E."}
+    with pytest.raises(AtlasError, match="cannot be relative"):
+        load(_dataset(tmp_path, **_v("a", timing=[form])))
+
+
+def test_documented_is_an_anchor_basis(tmp_path):
+    ds = load(_dataset(tmp_path, **_v("a", value={"step": 1.0, "anchor": "floor", "anchor_basis": "documented",
+                                                  "anchor_note": "From the firmware."})))
+    assert ds.get("variable", "a")["value"]["anchor_basis"] == "documented"

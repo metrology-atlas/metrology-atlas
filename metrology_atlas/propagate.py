@@ -175,7 +175,7 @@ def law(ds, vid: str) -> dict:
     v = ds.get("variable", vid) or {}
     formula = (v.get("value") or {}).get("formula")
     entries = computed_inputs(v)
-    out = {"u": None, "bias": None, "linear": None, "at": None, "terms": [], "shared": [], "problems": []}
+    out = {"u": None, "bias": None, "linear": None, "at": None, "terms": [], "shared": [], "problems": [], "notes": []}
     if not formula or not entries:
         out["problems"].append("no formula, or no inputs it is computed from")
         return out
@@ -231,8 +231,8 @@ def law(ds, vid: str) -> dict:
     out["u"] = math.sqrt(max(total, 0.0))
     rel = [syms[s]["variable"] for s in syms if budgets[s][1] is None]
     if rel:
-        out["problems"].append("the bias of " + ", ".join(rel) + " is a share of its value, so the bias is not "
-                               "propagated")
+        out["notes"].append("the bias of " + ", ".join(rel) + " is a share of its value, so the bias is not "
+                            "propagated")
     else:
         out["bias"] = sum(c[s] * budgets[s][1] for s in syms)
     plain = sum(c[s] ** 2 * var[s] for s in syms) or 1.0

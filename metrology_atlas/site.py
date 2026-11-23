@@ -783,7 +783,7 @@ class Site:
                            ("Bias as stored", self.value_bias_text(v["bias"], s.get("unit") or "")
                             if v.get("bias") else None),
                            ("Removed by the correction",
-                            f"{self.value_bias_text(v['removes_bias'], s.get('unit') or '')} ({v.get('correction')})"
+                            f"{self.value_bias_text(v['removes_bias'], s.get('unit') or '')}, {v.get('correction')}"
                             if v.get("removes_bias") else None),
                            ("Uncertainty beyond resolution (1 SD)",
                             f"{value_u(v):g} {s.get('unit') or ''}".strip() if value_u(v) is not None else None),
@@ -812,8 +812,11 @@ class Site:
         """A value bias in words: an amount in the variable's unit, or for a relative bias a share of the value, with
         the spread between recordings when it has one."""
         lo, mid, hi = bias_range(b)
-        fmt = (lambda x: f"{x:+.1%} of the value") if b.get("relative") else (lambda x: f"{x:g} {unit}".strip())
-        return fmt(mid) + (f" (5th to 95th percentile {fmt(lo)} to {fmt(hi)})" if lo != hi else "")
+        if b.get("relative"):
+            pct = lambda x: "0%" if x == 0 else f"{x:+.1%}"
+            return f"{pct(mid)} of the value" + (f", 5th to 95th percentile {pct(lo)} to {pct(hi)}" if lo != hi else "")
+        num = lambda x: f"{x:g} {unit}".strip()
+        return num(mid) + (f", 5th to 95th percentile {num(lo)} to {num(hi)}" if lo != hi else "")
 
     @staticmethod
     def _vnum(x: float, unit: str) -> str:
