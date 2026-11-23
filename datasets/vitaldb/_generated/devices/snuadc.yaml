@@ -58,9 +58,9 @@ tracks:
   span: codes 0–1023 (1,024 used)
   bits_to_store: 10
   converter: 10 bits
-  evidence: every code of 0–1023 used by ECG, none above; documented as 12-bit ([[observation:snuadc-ten-bit-codes]]); the
-    public firmware reads a 10-bit converter ([[study:snuadc-firmware]]); the stored gain is the channel's gain times one
-    step of 0.0098746 V per code ([[study:track-value-resolution]])
+  evidence: every code of 0–1023 used by ECG, none above; 12-bit in the recorder's current device list (10-bit in the Vital
+    Recorder paper) ([[observation:snuadc-ten-bit-codes]]); the public firmware reads a 10-bit converter ([[study:snuadc-firmware]]);
+    the stored gain is the channel's gain times one step of 0.0098746 V per code ([[study:track-value-resolution]])
 - track: ECG_II
   kind: waveform
   unit: mV
@@ -73,9 +73,9 @@ tracks:
   span: codes 0–1023 (1,024 used)
   bits_to_store: 10
   converter: 10 bits
-  evidence: every code of 0–1023 used by ECG, none above; documented as 12-bit ([[observation:snuadc-ten-bit-codes]]); the
-    public firmware reads a 10-bit converter ([[study:snuadc-firmware]]); the stored gain is the channel's gain times one
-    step of 0.0098746 V per code ([[study:track-value-resolution]])
+  evidence: every code of 0–1023 used by ECG, none above; 12-bit in the recorder's current device list (10-bit in the Vital
+    Recorder paper) ([[observation:snuadc-ten-bit-codes]]); the public firmware reads a 10-bit converter ([[study:snuadc-firmware]]);
+    the stored gain is the channel's gain times one step of 0.0098746 V per code ([[study:track-value-resolution]])
 - track: ECG_V5
   kind: waveform
   unit: mV
@@ -88,9 +88,9 @@ tracks:
   span: codes 0–1023 (1,024 used)
   bits_to_store: 10
   converter: 10 bits
-  evidence: every code of 0–1023 used by ECG, none above; documented as 12-bit ([[observation:snuadc-ten-bit-codes]]); the
-    public firmware reads a 10-bit converter ([[study:snuadc-firmware]]); the stored gain is the channel's gain times one
-    step of 0.0098746 V per code ([[study:track-value-resolution]])
+  evidence: every code of 0–1023 used by ECG, none above; 12-bit in the recorder's current device list (10-bit in the Vital
+    Recorder paper) ([[observation:snuadc-ten-bit-codes]]); the public firmware reads a 10-bit converter ([[study:snuadc-firmware]]);
+    the stored gain is the channel's gain times one step of 0.0098746 V per code ([[study:track-value-resolution]])
 - track: FEM
   kind: waveform
   unit: mmHg

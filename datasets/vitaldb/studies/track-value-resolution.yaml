@@ -45,7 +45,7 @@ results: |
 
   | Track | Stored as | Step | Observed span (codes used) | Bits to store the span | Converter resolution (estimate) | Evidence |
   |---|---|---|---|---:|---|---|
-  | SNUADC ECG II, V5 | uint16 | 0.00987 mV | 0–1023 (all 1,024) | 10 | 10 bits | every code of 0–1023 used, none above; documented as 12-bit |
+  | SNUADC ECG II, V5 | uint16 | 0.00987 mV | 0–1023 (all 1,024) | 10 | 10 bits | every code of 0–1023 used, none above; 12-bit in the recorder's current device list (10-bit in the Vital Recorder paper) |
   | SNUADC ART, CVP, FEM | uint16 | 0.987 mmHg | ART 0–983 (848), CVP 0–944 (874), FEM 0–925 (842) | 10 | 10 bits | same converter as ECG |
   | SNUADC PLETH | uint16 | 0.395 | 0–1023 (852) | 10 | 10 bits | same converter as ECG |
   | Primus CO2 | uint16 | 0.1 mmHg as stored (0.075 fits) | 0–1564 (1,530); 8 samples to 4007 | 11 | probably 12 bits | rare values up to 4046 in CO2 and AWP, inside 0–4095 |
