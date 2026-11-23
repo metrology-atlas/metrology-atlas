@@ -168,6 +168,52 @@ typed_ok:
 - field: timing[primus-shift].uncertainty.components[1].u_s
   parameter: primus-awp-lead-bound
   why: the estimated drift within a stretch (0.3 s), not the lead bound's 5th percentile (0.35 s)
+value:
+  kind: single_resolution
+  resolution: 0.075 mmHg (0.01 kPa) per code; most files store 0.1
+  step: 0.075
+  bias:
+    relative: true
+    median: 0.333
+    p5: 0
+    p95: 0.333
+    n: 6342
+    scope: recording
+    status: measured
+    evidence: as stored, 5,392 recordings use 0.1 mmHg per code where only 0.075 fits the Primus's own ETCO2, so they
+      read a third high; 950 store 0.075 ([[observation:primus-waveform-gains]])
+  removes_bias:
+    relative: true
+    median: 0.333
+    p5: 0
+    p95: 0.333
+    n: 6342
+    scope: recording
+    status: measured
+    evidence: rescaled to 0.075 mmHg per code, the ETCO2 ratio is 0.998 (0.995–1.000) ([[observation:primus-waveform-gains]])
+  correction: rescaled to 0.075 mmHg per code
+  chain:
+  - node: Sidestream analyser
+    kind: sensor
+    effect: The Primus measures CO2 in gas drawn along its sampling line. Its calibration and any drift are not measured
+      in this release.
+    drift: calibration drift not measured
+    status: assumed
+  - node: Primus output
+    kind: quantisation
+    effect: The Primus sends codes of 0.01 kPa (0.075 mmHg), consistent with the device reporting CO2 in kPa. The
+      recorder reads each curve's scale from the device's configuration response.
+    span: [0.075, 0.075]
+    status: measured
+    observations: [primus-waveform-gains]
+  - node: Stored value
+    kind: scaling
+    effect: Most files store the codes with a gain of 0.1 mmHg per code, so the waveform reads a third high (a breath
+      at ETCO2 35 mmHg peaks at about 47). Why is not known. The atlas rescales to 0.075 mmHg per code.
+    status: measured
+    observations: [primus-waveform-gains]
+  status: measured
+  studies: [track-value-resolution]
 # Links between variables (schema 0.4)
 measures:
 - measurand: airway-co2

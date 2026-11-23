@@ -21,8 +21,9 @@ from metrology_atlas.timing import forms as timing_forms
 
 OPEN_QUESTIONS_MARK = "<!-- atlas:open-questions -->"
 """In a free page, replaced by the list of open questions (all kinds except next steps)."""
-ANCHOR_ORDER = ("open", "assumption", "convention", "tested")
-ANCHOR_BASIS_LABEL = {"tested": "tested", "convention": "convention", "assumption": "assumption", "open": "open"}
+ANCHOR_ORDER = ("open", "assumption", "convention", "documented", "tested")
+ANCHOR_BASIS_LABEL = {"tested": "tested", "documented": "documented", "convention": "convention",
+                      "assumption": "assumption", "open": "open"}
 QUESTION_LABEL = {"phenomenon": "unexplained phenomenon", "hypothesis": "weakly supported hypothesis",
                   "assumption": "untestable assumption", "conflict": "conflict between studies",
                   "next step": "next step"}
@@ -779,8 +780,11 @@ class Site:
             return "Its value side is still to be described."
         out = self.glance([("Model kind", v.get("kind")), ("Resolution", v.get("resolution")),
                            ("Native step", f"{v['step']} {s.get('unit') or ''}".strip() if v.get("step") else None),
-                           ("Bias", f"{bias_range(v['bias'])[1]:g} {s.get('unit') or ''}".strip()
+                           ("Bias as stored", self.value_bias_text(v["bias"], s.get("unit") or "")
                             if v.get("bias") else None),
+                           ("Removed by the correction",
+                            f"{self.value_bias_text(v['removes_bias'], s.get('unit') or '')} ({v.get('correction')})"
+                            if v.get("removes_bias") else None),
                            ("Uncertainty beyond resolution (1 SD)",
                             f"{value_u(v):g} {s.get('unit') or ''}".strip() if value_u(v) is not None else None),
                            ("Anchor", self.anchor_label(v)),
@@ -796,10 +800,74 @@ class Site:
         if self.anchor_label(v):
             out += self.sub("Anchor", self.prose(self.anchor_basis(v)[1]) + " See [what an anchor is](../terms.md#anchors) "
                             "and [every variable's anchor](../anchors.md).")
+        out += self.sub("From the true value to the stored value", self.value_chain(v, s.get("unit") or ""))
+        out += self.value_budget(v, s.get("unit") or "")
         out += self.sub("Instrument and method", self.prose(v.get("note")))
         if v.get("model"):
             out += self.sub("Value model", self.model_summary(v["model"]))
         return out
+
+    @staticmethod
+    def value_bias_text(b: dict, unit: str) -> str:
+        """A value bias in words: an amount in the variable's unit, or for a relative bias a share of the value, with
+        the spread between recordings when it has one."""
+        lo, mid, hi = bias_range(b)
+        fmt = (lambda x: f"{x:+.1%} of the value") if b.get("relative") else (lambda x: f"{x:g} {unit}".strip())
+        return fmt(mid) + (f" (5th to 95th percentile {fmt(lo)} to {fmt(hi)})" if lo != hi else "")
+
+    @staticmethod
+    def _vnum(x: float, unit: str) -> str:
+        return f"{x:.3g} {unit}".strip()
+
+    def value_budget(self, v: dict, unit: str) -> str:
+        """The uncertainty budget of the value side, as the time side's: each component with its Type, distribution
+        and scope, the resolution step first (Type B, rectangular, step / sqrt 12)."""
+        from metrology_atlas.timing import SQ12
+        rows = []
+        if isinstance(v.get("step"), (int, float)) and v["step"] > 0:
+            rows.append(f"| resolution ({self._vnum(v['step'], unit)} step) | B | rectangular | "
+                        f"{self._vnum(v['step'] / SQ12, unit)} | independent | the native step / √12 |\n")
+        for c in ((v.get("uncertainty") or {}).get("components")) or []:
+            u = c["u"] if "u" in c else c["u_s"]
+            rows.append(f"| {c['name']} | {c['type']} | {c.get('distribution') or ''} | {self._vnum(u, unit)}"
+                        f"{' (in ' + c['included_in'] + ')' if c.get('included_in') else ''} | {c['scope']}"
+                        f"{': ' + c['shared_with'] if c.get('shared_with') else ''} | "
+                        f"{self.cell(c.get('evidence')) if c.get('evidence') else ''} |\n")
+        if not rows:
+            return ""
+        total = value_u(v)
+        res = v["step"] / SQ12 if isinstance(v.get("step"), (int, float)) and v["step"] > 0 else 0.0
+        comb = ((total or 0.0) ** 2 + res ** 2) ** 0.5
+        return (f"\n**Uncertainty budget, value** (combined {self._vnum(comb, unit)}):\n\n"
+                "| Component | Type | Distribution | Standard uncertainty | Shared by | Evidence |\n"
+                "|---|---|---|---|---|---|\n" + "".join(rows))
+
+    def value_chain(self, v: dict, unit: str) -> str:
+        """The value chain: each step from the true value to the stored one, with its bias, step or uncertainty."""
+        steps = v.get("chain") or []
+        if not steps:
+            return ""
+        rows = []
+        for st in steps:
+            size = []
+            if st.get("bias"):
+                b = st["bias"]
+                size.append("bias " + (self._vnum(b[0], unit) if b[0] == b[1]
+                                       else f"{self._vnum(b[0], unit)} to {self._vnum(b[1], unit)}"))
+            if st.get("span"):
+                r = st["span"]
+                size.append("step " + (self._vnum(r[0], unit) if r[0] == r[1]
+                                       else f"{self._vnum(r[0], unit)} to {self._vnum(r[1], unit)}"))
+            if st.get("u") is not None:
+                size.append(f"u {self._vnum(st['u'], unit)} after correction")
+            refs = ([self.a("parameter", st["parameter"], "parameter")] if st.get("parameter") else []) + \
+                   [self.a("study", x) for x in st.get("studies") or []] + \
+                   [self.a("observation", x) for x in st.get("observations") or []]
+            effect = self.cell(st["effect"]) + (f" Drift: {st['drift']}." if st.get("drift") else "")
+            rows.append(f"| {st['node']} | {st['kind']} | {', '.join(size)} | {st['status']} | {effect} | "
+                        f"{', '.join(refs)} |\n")
+        return ("| Step | Kind | Size | Status | What happens | Evidence |\n|---|---|---|---|---|---|\n"
+                + "".join(rows))
 
     def anchor_basis(self, v: dict) -> tuple[str | None, str]:
         """The basis and note of a value's anchor, falling back to the dataset's default when only an anchor is given.
@@ -859,12 +927,12 @@ class Site:
                 "data lie before the stamp, never after it, so no value is placed before the data it was made from "
                 "existed. The atlas keeps to this for every derived value, and its timing results say how far each "
                 "device's stamps depart from it.\n\n"
-                "Every variable's anchor, and whether it is tested, a convention, an assumption or open, is listed under "
+                "Every variable's anchor, and whether it is tested, documented, a convention, an assumption or open, is listed under "
                 "[Anchor decisions](anchors.md).\n")
 
     def anchors_page(self) -> str:
         """Every anchor decision in one table, the best-supported (tested) first."""
-        PAGE_ORDER = ("tested", "convention", "assumption", "open")
+        PAGE_ORDER = ("tested", "documented", "convention", "assumption", "open")
         rows = []
         for vid, v in self.ds.items["variable"].items():
             val = v.get("value") or {}
@@ -879,6 +947,7 @@ class Site:
                "figure, is under [Aim and terms](terms.md#anchors).\n\n"
                "Each anchor below has a basis:\n\n"
                "- **Tested:** the data show it.\n"
+               "- **Documented:** read from the device's source code or specification, not yet tested on the data.\n"
                "- **Convention:** the usual rule, not tested; its largest possible effect is half a step.\n"
                "- **Assumption:** relied on, but the data in the release cannot test it; outside evidence could.\n"
                "- **Open:** an alternative is plausible and could matter; the study says what would settle it.\n\n"
@@ -1766,7 +1835,8 @@ def _step_range(step: dict, key: str):
 def value_u(v: dict) -> float | None:
     """Combined standard uncertainty of the value side beyond resolution, or None."""
     comps = ((v.get("uncertainty") or {}).get("components")) or []
-    return combine([{"u_s": float(c["u_s"]), "included_in": c.get("included_in")} for c in comps]) if comps else None
+    return combine([{"u_s": float(c["u"] if "u" in c else c["u_s"]), "included_in": c.get("included_in")}
+                    for c in comps]) if comps else None
 
 
 def _num4(x: float) -> str:

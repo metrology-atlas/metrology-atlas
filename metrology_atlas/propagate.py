@@ -138,16 +138,22 @@ def time_conflicts(ds, vid: str) -> list[str]:
 
 def value_budget(v: dict) -> tuple[list[dict], float]:
     """A variable's value uncertainty components (resolution as a rectangular component, plus the named ones) and its
-    value bias (the middle of its range), in its own unit."""
+    value bias (the middle of its range), in its own unit; the bias is None when it is relative (a share of the
+    value, as for a gain error)."""
     val = v.get("value") or {}
     comps = []
     if isinstance(val.get("step"), (int, float)) and val["step"] > 0:
-        comps.append({"name": "resolution", "u": float(val["step"]) / SQ12, "shared_with": None})
+        comps.append({"name": "resolution", "u": float(val["step"]) / SQ12, "shared_with": None,
+                      "type": "B", "distribution": "rectangular"})
     for c in ((val.get("uncertainty") or {}).get("components")) or []:
         if not c.get("included_in"):
-            comps.append({"name": c["name"], "u": float(c["u_s"]),
-                          "shared_with": c.get("shared_with") if c.get("scope") == "shared" else None})
-    return comps, bias_range(val.get("bias"))[1]
+            comps.append({"name": c["name"], "u": float(c["u"] if "u" in c else c["u_s"]),
+                          "shared_with": c.get("shared_with") if c.get("scope") == "shared" else None,
+                          "type": c.get("type"), "distribution": c.get("distribution")})
+    b = val.get("bias")
+    if b and b.get("relative"):
+        return comps, None                      # a share of the value: not an amount to add up
+    return comps, bias_range(b)[1]
 
 
 def _gradient(fn, point: dict[str, float]) -> dict[str, float]:
@@ -223,7 +229,12 @@ def law(ds, vid: str) -> dict:
                         out["shared"].append({"inputs": [syms[a]["variable"], syms[b]["variable"]],
                                               "shared_with": ca["shared_with"], "covariance": cov})
     out["u"] = math.sqrt(max(total, 0.0))
-    out["bias"] = sum(c[s] * budgets[s][1] for s in syms)
+    rel = [syms[s]["variable"] for s in syms if budgets[s][1] is None]
+    if rel:
+        out["problems"].append("the bias of " + ", ".join(rel) + " is a share of its value, so the bias is not "
+                               "propagated")
+    else:
+        out["bias"] = sum(c[s] * budgets[s][1] for s in syms)
     plain = sum(c[s] ** 2 * var[s] for s in syms) or 1.0
     out["terms"] = [{"symbol": s, "variable": syms[s]["variable"], "coefficient": c[s], "u": math.sqrt(var[s]),
                      "share": c[s] ** 2 * var[s] / plain} for s in names]

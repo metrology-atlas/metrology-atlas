@@ -59,7 +59,7 @@ class Kind:
 STATUS = ("measured", "derived", "documented", "estimated", "assumed", "withdrawn", "superseded")
 OBS_STATUS = ("established", "likely", "open", "withdrawn")
 STUDY_STATUS = ("current", "draft", "open", "superseded", "withdrawn")
-ANCHOR_BASIS = ("tested", "convention", "assumption", "open")
+ANCHOR_BASIS = ("tested", "documented", "convention", "assumption", "open")
 from metrology_atlas.timing import CORRELATIONS, DISTRIBUTIONS, POSITIONS, SCOPES
 from metrology_atlas.timing import KINDS as FORM_KINDS
 
@@ -114,6 +114,8 @@ COMMON = (
 BIAS = (
     Field("name", "str", help="What the bias is, in a few words; required for a bias left after a correction."),
     Field("value", "number", help="A single bias in seconds (or the variable's unit on the value side)."),
+    Field("relative", "bool", help="Value side only: the bias is a fraction of the value (a gain error), so value, "
+                                   "median and percentiles are fractions, e.g. 0.333 for a third high."),
     Field("median", "number", help="Across the release: the median of the per-recording biases."),
     Field("p5", "number", help="Across the release: 5th percentile of the per-recording biases."),
     Field("p95", "number", help="Across the release: 95th percentile of the per-recording biases."),
@@ -157,23 +159,55 @@ UNCERTAINTY = (
                                         "uncertainty, an estimate beside the headline (D3)."),
 )
 
+VALUE_COMPONENT = tuple(
+    Field("u", "number", help="Standard uncertainty, in the variable's unit. Give this or the retired name 'u_s'.")
+    if f.name == "u_s" else f for f in COMPONENT
+) + (Field("u_s", "number", help="Retired name of 'u' on the value side (read as 'u'; give one, not both)."),)
+
+VALUE_STEP = (
+    Field("node", "str", required=True, help="The stage this step reaches, e.g. 'SNUADC converter' or 'Stored value'."),
+    Field("kind", "enum", required=True,
+          choices=("sensor", "processing", "scaling", "quantisation", "rounding", "transport", "correction")),
+    Field("effect", "text", required=True, help="What happens to the value at this step, in a sentence or two."),
+    Field("bias", "range", help="Systematic error this step introduces, in the variable's unit: [low, high] "
+                                "(recorded minus true)."),
+    Field("u", "number", help="Standard uncertainty left at this step after the atlas's correction, in the "
+                              "variable's unit."),
+    Field("span", "range", help="For a resolution step: the width of the step, [low, high] in the variable's unit. "
+                                "Enters as a rectangular component, not a shift."),
+    Field("drift", "str", help="Drift at this step, in words, e.g. 'calibration drift not measured'."),
+    Field("status", "enum", required=True, choices=STATUS),
+    Field("parameter", "ref", ref="parameter"),
+    Field("studies", "refs", ref="study"),
+    Field("observations", "refs", ref="observation"),
+)
+
 VALUE = (
     Field("kind", "str", help="The value model's kind, e.g. single_resolution, heaped, mixed_source, derived, exact."),
     Field("resolution", "str", help="Value resolution in words, e.g. '1 cm, often heaped to 5 cm'."),
     Field("step", "number", help="Native resolution step, in the variable's unit."),
     Field("anchor", "enum", choices=("nearest", "floor", "ceiling"), help="How the true value is rounded to the step."),
     Field("anchor_basis", "enum", choices=ANCHOR_BASIS,
-          help="How the anchor (or, for a count, its counting rule) is known: tested on the data, a convention whose "
+          help="How the anchor (or, for a count, its counting rule) is known: tested on the data, documented (read "
+               "from the device's source code or specification, not yet tested on the data), a convention whose "
                "effect is negligible, an assumption the data cannot test, or open. Unset means the dataset's "
                "anchor_default applies."),
     Field("anchor_note", "text", help="Why: the evidence, the convention, or what would settle it."),
     Field("bias", "obj", fields=BIAS, help="Systematic error of the instrument or method, in the variable's unit "
                                            "(VIM 2.18): recorded minus true, corrected where known."),
+    Field("removes_bias", "obj", fields=BIAS,
+          help="For a correction of the value (e.g. a rescaled gain): the bias it removes, in the variable's unit. "
+               "'bias' stays the bias as stored."),
+    Field("correction", "str", help="How the atlas corrects the value, when 'removes_bias' is given."),
     Field("uncertainty", "obj", fields=(
-        Field("components", "objs", required=True, fields=COMPONENT),
+        Field("components", "objs", required=True, fields=VALUE_COMPONENT),
         Field("note", "text"),
-    ), help="Standard uncertainty beyond resolution (instrument precision, definitional ...), in the variable's unit; "
-            "`u_s` holds the value in that unit."),
+    ), help="Standard uncertainty beyond resolution (instrument precision, definitional ...), in the variable's unit, "
+            "built from typed components as on the time side. Resolution ('step') is added by the engine as a Type B "
+            "rectangular component."),
+    Field("chain", "objs", fields=VALUE_STEP,
+          help="Every step from the true value to the stored value, in order (sensor, processing, scaling, "
+               "quantisation, rounding): the value side's counterpart of the signal's time chain."),
     Field("note", "text", help="The instrument's or method's error in words, where it is not yet a number."),
     Field("model", "str", help="Code reference (software-id/path) of a value model; read from the dataset's "
                                "pinned snapshot of that software."),

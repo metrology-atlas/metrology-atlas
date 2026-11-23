@@ -91,6 +91,7 @@ def load(folder: str | Path) -> Dataset:
             _check_link_modes(ds, item, rel, problems)
         if kind_name == "variable":
             _check_timing(ds, item, rel, problems)
+            _check_value(ds, item, rel, problems)
             _check_derivation(ds, item, rel, problems)
         if kind_name == "software":
             for k, part in enumerate(item.get("parts") or []):
@@ -445,6 +446,8 @@ def _check_form(t: dict, at: str, problems: list[str]) -> None:
         b = t.get(key)
         if b is None:
             continue
+        if b.get("relative"):
+            problems.append(f"{at}: '{key}' cannot be relative: a time bias is an amount in seconds")
         if b.get("value") is None and b.get("median") is None:
             problems.append(f"{at}: '{key}' needs a value or a median")
             continue
@@ -474,6 +477,67 @@ def _check_form(t: dict, at: str, problems: list[str]) -> None:
         problems.append(f"{at}: component names must be unique")
     if kind in ("fixed_shift", "per_recording") and unc.get("components") and "upper_bound" not in unc:
         problems.append(f"{at}: say whether the correction's uncertainty is an upper bound (D3)")
+
+
+VALUE_TYPES_EXPECTED = ("waveform", "numeric")
+"""Variable types whose value side should be described: a measured waveform or numeric with no value block is
+reported as a warning, so the gap stays visible."""
+
+
+def _check_value(ds: Dataset, v: dict, rel: str, problems: list[str]) -> None:
+    """The value side, checked as the time side is: each component's size (in the variable's unit, 'u', read from the
+    retired name 'u_s' too), scope and inclusion; the bias as stored and the bias a correction removes; the value
+    chain's ranges."""
+    from metrology_atlas.timing import bias_range
+    val = v.get("value")
+    if not isinstance(val, dict):
+        if v.get("type") in VALUE_TYPES_EXPECTED and "generated" not in (v.get("tags") or []):
+            ds.warnings.append(f"{rel}: a measured {v['type']} with no value block: its value side is not described")
+        return
+    at = f"{rel}: value"
+    comps = (val.get("uncertainty") or {}).get("components") or []
+    names = [c.get("name") for c in comps]
+    for c in comps:
+        cat = f"{at}: component '{c.get('name')}'"
+        if "u" in c and "u_s" in c:
+            problems.append(f"{cat}: give 'u' or its retired name 'u_s', not both")
+        elif "u" not in c and "u_s" in c:
+            c["u"] = c["u_s"]
+        if not isinstance(c.get("u"), (int, float)):
+            problems.append(f"{cat}: needs a standard uncertainty 'u' in the variable's unit")
+        elif c["u"] < 0:
+            problems.append(f"{cat}: 'u' cannot be negative")
+        if c.get("scope") == "structured" and not c.get("length_s"):
+            problems.append(f"{cat}: scope 'structured' needs a correlation length 'length_s'")
+        if c.get("scope") == "shared" and not c.get("shared_with"):
+            problems.append(f"{cat}: scope 'shared' needs 'shared_with'")
+        if c.get("included_in") and c["included_in"] not in names:
+            problems.append(f"{cat}: included_in '{c['included_in']}' is not another component of this value")
+    if len(names) != len(set(names)):
+        problems.append(f"{at}: component names must be unique")
+    for key in ("bias", "removes_bias"):
+        b = val.get(key)
+        if b is None:
+            continue
+        if b.get("value") is None and b.get("median") is None:
+            problems.append(f"{at}: '{key}' needs a value or a median")
+            continue
+        if b.get("value") is not None and b.get("median") is not None:
+            problems.append(f"{at}: '{key}' gives both a value and a median")
+        lo, mid, hi = bias_range(b)
+        if not lo <= mid <= hi:
+            problems.append(f"{at}: '{key}' must have p5 <= median <= p95")
+        if b.get("scope") == "shared" and not b.get("shared_with"):
+            problems.append(f"{at}: '{key}' has scope 'shared' but no 'shared_with'")
+    if val.get("removes_bias") is not None and not val.get("correction"):
+        problems.append(f"{at}: 'removes_bias' needs the 'correction' that removes it")
+    for k, st in enumerate(val.get("chain") or []):
+        for key in ("bias", "span"):
+            r = st.get(key)
+            if r is not None and r[0] > r[1]:
+                problems.append(f"{at}: chain[{k}] '{key}' must be [low, high]")
+        if isinstance(st.get("u"), (int, float)) and st["u"] < 0:
+            problems.append(f"{at}: chain[{k}] 'u' cannot be negative")
 
 
 def _version_key(v: object) -> tuple:

@@ -174,6 +174,26 @@ value:
   anchor_basis: tested
   anchor_note: 'Truncation fits better than rounding in 98.6% of 6,343 recordings (numeric derivation, whole release, 29
     Oct): a recorded 72 means 72 to 73; on average the record is 0.5 /min low.'
+  bias:
+    value: -0.5
+    scope: release
+    status: measured
+    evidence: half a step of 1 /min from truncation, which fits better than rounding in 98.6% of recordings
+      ([[study:numerics-derivation-release]])
+  chain:
+  - node: ECG and the monitor's algorithm
+    kind: processing
+    effect: The Solar8000 computes the rate from the mean of its last R–R intervals, after excluding outliers. This
+      defines what the value describes (its support), not an error.
+    status: measured
+    studies: [numerics-derivation-release]
+  - node: Stored value
+    kind: rounding
+    effect: The rate is truncated to a whole number of beats per minute, so a recorded 72 means 72 to 73.
+    bias: [-0.5, -0.5]
+    span: [1, 1]
+    status: measured
+    studies: [numerics-derivation-release]
   status: measured
 # Links between variables (schema 0.4)
 measures:

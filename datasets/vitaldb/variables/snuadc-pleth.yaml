@@ -249,6 +249,46 @@ typed_ok:
 - field: chain[0].bias_s[0]
   parameter: snuadc-raw-frequent-bias
   why: the sawtooth chain step's smallest offset (0.01 s just after a correction), not the frequent-mode p95
+value:
+  kind: single_resolution
+  resolution: 0.395 units, truncated by the converter
+  step: 0.394983
+  anchor: floor
+  anchor_basis: documented
+  anchor_note: The public SNUADC firmware truncates each calibrated value to the count below. Read from the source, not
+    yet tested on the data ([[observation:snuadc-value-truncation]]).
+  bias:
+    value: -0.197
+    scope: release
+    status: documented
+    evidence: half a count of 0.394983 units, from the firmware's truncation ([[study:snuadc-firmware]])
+  chain:
+  - node: Pulse oximeter and patient monitor
+    kind: sensor
+    effect: The plethysmogram has no physical unit. Its scale is the oximeter's and the monitor's, and is not measured
+      in this release.
+    status: assumed
+  - node: Monitor analogue output
+    kind: scaling
+    effect: The monitor puts the plethysmogram out as a voltage within ±4 V. Its scale is the monitor's and has not been
+      measured against a reference.
+    status: assumed
+  - node: SNUADC converter
+    kind: quantisation
+    effect: A 10-bit converter with a two-point calibration truncates each value to the count below, so every value
+      sits half a count low on average. Values clamp at counts 0 and 1023.
+    bias: [-0.197, -0.197]
+    span: [0.394983, 0.394983]
+    status: documented
+    studies: [snuadc-firmware, track-value-resolution]
+    observations: [snuadc-ten-bit-codes, snuadc-value-truncation]
+  - node: Stored value
+    kind: scaling
+    effect: Stored as codes with the file's gain of 0.394983 units per code.
+    status: measured
+    studies: [track-value-resolution]
+  status: documented
+  studies: [snuadc-firmware, track-value-resolution]
 figures:
   - id: spectrum-snuadc-pleth
     file: spectrum-snuadc-pleth.png
