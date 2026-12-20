@@ -1,5 +1,5 @@
 id: value-resolution
-name: Rounding, heaping and value resolution
+name: Value resolution
 order: 8
 summary: >-
   How far a recorded number is from the true one because of how it was written down: the resolution it was

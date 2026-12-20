@@ -1,5 +1,5 @@
 id: signal-continuity
-name: Does the waveform run on?
+name: Signal continuity
 summary: >-
   Test whether a waveform continues smoothly across a boundary (a record junction, a reset, a gap) to tell lost
   samples from lost time, and to find samples written out of order.

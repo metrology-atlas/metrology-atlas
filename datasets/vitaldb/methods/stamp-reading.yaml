@@ -1,5 +1,5 @@
 id: stamp-reading
-name: Reading the stamps
+name: Timestamp analysis
 summary: >-
   Fit drift and corrections from the record time stamps themselves, against the number of samples each record holds.
 order: 1

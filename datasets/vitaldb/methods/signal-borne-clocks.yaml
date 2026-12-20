@@ -1,5 +1,5 @@
 id: signal-borne-clocks
-name: Clocks carried in the signal
+name: Clocks in the signal
 summary: >-
   Use a regular rhythm inside the recorded signal (a pacemaker, a monitor's frame clock, an output or mains line) as
   a third clock, independent of the clocks being tested.

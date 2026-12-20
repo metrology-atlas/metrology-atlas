@@ -1,5 +1,5 @@
 id: shared-events
-name: One event, two clocks
+name: Shared events
 summary: >-
   Find an event that two independently clocked signals both record, and read the offset between their clocks from
   where each puts it.

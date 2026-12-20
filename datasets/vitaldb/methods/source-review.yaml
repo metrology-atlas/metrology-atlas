@@ -1,5 +1,5 @@
 id: source-review
-name: Reading the source
+name: Source review
 summary: >-
   Read firmware, manuals and loader code to explain a timing behaviour seen in the data, or to predict one to test.
 order: 7
