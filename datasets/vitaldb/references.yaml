@@ -386,3 +386,8 @@
   citation: Bland JM, Altman DG. Agreement between methods of measurement with multiple observations per individual. J
     Biopharm Stat. 2007;17(4):571-582.
   doi: 10.1080/10543400701329422
+- id: singham2003nociceptive
+  group: Pulse arrival time
+  citation: Singham S, Voss L, Barnard J, Sleigh J. Nociceptive and anaesthetic-induced changes in pulse transit time
+    during general anaesthesia. Br J Anaesth. 2003;91(5):662-666.
+  doi: 10.1093/bja/aeg235

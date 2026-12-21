@@ -31,7 +31,8 @@ method: |
 results: |
   - **Tier A studies put R-to-finger-foot PAT at about 200–285 ms** in awake adults; none gives a verifiable
     shared-clock value under anaesthesia.
-  - **Anaesthesia lengthens PAT by about 40 ms** in monitor-based work (240 ms before induction, 279–284 ms after).
+  - **Anaesthesia lengthens PAT by about 30–40 ms**: 28 ms within patients on induction, on one monitor
+    (Singham et al. 2003), and about 40 ms in monitor-based work (240 ms before induction, 279–284 ms after).
   - **For VitalDB** (adults under general anaesthesia, mean age about 58): about [[value:adopted-pat]], plausible range 250–290 ms.
   - **Hardware delay** with that value: about 385 ms (384.6 ms over the 262 benchmark recordings whose raw level lies
     in 0.4–1.0 s; `setup_offsets.json`, to the PPG foot; its input records were not kept, and the same tool on the
@@ -65,7 +66,7 @@ code:
   - vitaldb-bench/tools/setup_offsets.py
   - vitaldb-bench/tools/pat_offset_census.py
   - vitaldb-bench/tools/raw_pat_by_setup.py
-references: [allen2000variability, allen2002age, block2020conventional, jose2025exploring, kortekaas2018small, lee2019analysis, liao2023filtering, martin2016weighing, mohammadpoor2024use, obata2017noninvasive, vanvelzen2017increasing, youn2014changes, ruffolo2025high]
+references: [allen2000variability, allen2002age, block2020conventional, singham2003nociceptive, jose2025exploring, kortekaas2018small, lee2019analysis, liao2023filtering, martin2016weighing, mohammadpoor2024use, obata2017noninvasive, vanvelzen2017increasing, youn2014changes, ruffolo2025high]
 figures:
   - id: raw-pat-by-setup
     file: raw-pat-by-setup.png
