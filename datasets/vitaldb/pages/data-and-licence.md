@@ -46,7 +46,7 @@ credit, link to the licence, and say what you changed. Please cite the atlas and
 
 The atlas is described in:
 
-Goodwin, A. J. (2026). The Metrology Atlas: describing recorded physiological data as a measurement system, with VitalDB as a first application. arXiv:2610.29001.
+Goodwin, A. J., Lee, H.-C. and Eytan, D. (2026). The Metrology Atlas: describing clinical time-series data as a measurement system. arXiv:2610.29001.
 [doi:10.48550/arXiv.2610.29001](https://doi.org/10.48550/arXiv.2610.29001)
 
 The archived atlas itself:
@@ -55,7 +55,8 @@ Goodwin, A. J. (2026). *VitalDB metrology atlas* [Data set]. Zenodo.
 [doi:10.5281/zenodo.23494768](https://doi.org/10.5281/zenodo.23494768)
 
 This DOI always resolves to the latest archived version. To cite the exact version you used, take its own DOI from
-that page; version 0.1.0 is [doi:10.5281/zenodo.23494769](https://doi.org/10.5281/zenodo.23494769). Each archived
+that page. Version 0.3.0, the version described in version 2 of the paper, is [doi:10.5281/zenodo.25699595](https://doi.org/10.5281/zenodo.25699595), and
+version 0.1.0 is [doi:10.5281/zenodo.23494769](https://doi.org/10.5281/zenodo.23494769). Each archived
 version holds the website, the machine-readable file and the YAML source. The software releases have DOIs of their
 own, listed on their Zenodo records and in each repository.
 

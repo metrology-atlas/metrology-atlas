@@ -11,10 +11,10 @@ The first atlas, for VitalDB, is at **https://vitaldb.metrology-atlas.org**. Com
 as issues or in Discussions here.
 
 [![Atlas DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23494768.svg)](https://doi.org/10.5281/zenodo.23494768)
-Archived VitalDB atlas (all versions; v0.1.0 is [10.5281/zenodo.23494769](https://doi.org/10.5281/zenodo.23494769)).
+Archived VitalDB atlas (all versions; v0.3.0 is [10.5281/zenodo.25699595](https://doi.org/10.5281/zenodo.25699595), v0.1.0 is [10.5281/zenodo.23494769](https://doi.org/10.5281/zenodo.23494769)).
 This software, v0.2.0: [10.5281/zenodo.23488888](https://doi.org/10.5281/zenodo.23488888).
 
-Paper: Goodwin, A. J. (2026). *The Metrology Atlas: describing recorded physiological data as a measurement system, with VitalDB as a first application*. [arXiv:2610.29001](https://arxiv.org/abs/2610.29001).
+Paper: Goodwin, A. J., Lee, H.-C. and Eytan, D. (2026). *The Metrology Atlas: describing clinical time-series data as a measurement system*. [arXiv:2610.29001](https://arxiv.org/abs/2610.29001).
 
 The engine knows nothing about any one dataset. A dataset is a folder of YAML files, one per item:
 
